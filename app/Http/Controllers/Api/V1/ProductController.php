@@ -32,7 +32,7 @@ final class ProductController extends Controller
         $products = QueryBuilder::for(Product::class)
             ->whereNull('deleted_at')
             ->with('translations')
-            ->allowedFilters([
+            ->allowedFilters(
                 AllowedFilter::exact('category_id'),
                 AllowedFilter::callback('is_featured', function ($query, $value) {
                     $query->where('is_featured', filter_var($value, FILTER_VALIDATE_BOOLEAN));
@@ -58,8 +58,8 @@ final class ProductController extends Controller
                     });
                 }),
                 AllowedFilter::scope('popular'),
-            ])
-            ->allowedSorts([
+            )
+            ->allowedSorts(
                 'price',
                 '-price',
                 'created_at',
@@ -72,15 +72,15 @@ final class ProductController extends Controller
                 '-is_featured',
                 AllowedSort::field('newest', 'created_at'),
                 AllowedSort::field('bestselling', 'sales_count'),
-            ])->defaultSort('-created_at')
-            ->allowedIncludes([
+            )->defaultSort('-created_at')
+            ->allowedIncludes(
                 'translations',
                 'images',
                 'variants',
                 'category',
                 'category.translations',
                 AllowedInclude::count('reviewsCount'),
-            ])
+            )
             ->paginate(request()->input('per_page', 15))
             ->appends(request()->query());
 

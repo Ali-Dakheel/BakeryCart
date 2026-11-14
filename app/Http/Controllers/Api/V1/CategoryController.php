@@ -26,17 +26,17 @@ final class CategoryController extends Controller
             ->whereNull('parent_id')
             ->whereNull('deleted_at')
             ->with(['translations'])
-            ->allowedFilters([
+            ->allowedFilters(
                 AllowedFilter::exact('slug'),
                 AllowedFilter::partial('translations.name'),
-            ])
-            ->allowedIncludes([
+            )
+            ->allowedIncludes(
                 'translations',
                 'children',
                 'products',
                 'children.translations',
                 'products.translations',
-            ])
+            )
             ->defaultSort('sort_order')
             ->get();
 
