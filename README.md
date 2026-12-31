@@ -7,6 +7,19 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Creating the first admin
+
+`php artisan db:seed` creates sample users only when `APP_ENV` is `local`, `testing` or `staging`. Their password is public, so they are never created in production.
+
+On a live shop, create your own admin and choose a strong password when asked:
+
+```bash
+php artisan make:filament-user
+php artisan permission:assign-role admin <user id>
+```
+
+The user id is `1` on a new database. Only admins can open the Users page. Staff cannot see or change accounts.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

@@ -10,6 +10,7 @@ use App\Http\Resources\ReviewResource;
 use App\Http\Traits\ApiResponse;
 use App\Models\Product;
 use App\Models\Review;
+use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 
@@ -69,6 +70,8 @@ final class ReviewController extends Controller
             }
         }
 
+        $needsApproval = (bool) Setting::get('reviews_require_approval', true);
+
         $review = Review::create([
             'product_id' => $product->id,
             'user_id' => $user->id,
@@ -77,14 +80,14 @@ final class ReviewController extends Controller
             'title' => $validated['title'] ?? null,
             'comment' => $validated['comment'] ?? null,
             'is_verified_purchase' => $isVerifiedPurchase,
-            'is_approved' => true,
+            'is_approved' => ! $needsApproval,
         ]);
 
         $review->load(['user']);
 
         return $this->created([
             'review' => new ReviewResource($review),
-        ], 'Review submitted successfully');
+        ], $needsApproval ? 'Review submitted. It will appear once approved.' : 'Review submitted successfully');
     }
 
     public function markHelpful(Review $review): JsonResponse

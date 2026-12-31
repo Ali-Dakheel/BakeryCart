@@ -23,9 +23,7 @@ final class ProductController extends Controller
 {
     use ApiResponse;
 
-    public function __construct(private readonly ProductService $productService)
-    {
-    }
+    public function __construct(private readonly ProductService $productService) {}
 
     public function index(): AnonymousResourceCollection
     {
@@ -81,7 +79,7 @@ final class ProductController extends Controller
                 'category.translations',
                 AllowedInclude::count('reviewsCount'),
             )
-            ->paginate(request()->input('per_page', 15))
+            ->paginate($this->boundedInput('per_page', 15, 100))
             ->appends(request()->query());
 
         return ProductResource::collection($products);
@@ -102,7 +100,7 @@ final class ProductController extends Controller
 
     public function featured(): AnonymousResourceCollection
     {
-        $limit = (int) request()->input('limit', 10);
+        $limit = $this->boundedInput('limit', 10, 50);
         $products = $this->productService->getFeatured($limit);
 
         return ProductResource::collection($products);
@@ -110,7 +108,7 @@ final class ProductController extends Controller
 
     public function popular(): AnonymousResourceCollection
     {
-        $limit = (int) request()->input('limit', 10);
+        $limit = $this->boundedInput('limit', 10, 50);
         $products = $this->productService->getPopular($limit);
 
         return ProductResource::collection($products);
@@ -152,5 +150,13 @@ final class ProductController extends Controller
         $product->delete();
 
         return $this->success(null, 'Product deleted successfully', 204);
+    }
+
+    /**
+     * Keep a visitor-supplied page size between 1 and a safe maximum.
+     */
+    private function boundedInput(string $key, int $default, int $max): int
+    {
+        return max(1, min($max, request()->integer($key, $default)));
     }
 }

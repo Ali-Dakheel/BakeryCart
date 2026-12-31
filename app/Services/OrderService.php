@@ -40,9 +40,7 @@ final readonly class OrderService
             }
 
             foreach ($totals['items'] as $item) {
-                $purchasable = $item->variant ?? $item->product;
-
-                if (! $this->productService->isAvailableForPurchase($purchasable, $item->quantity)) {
+                if (! $this->productService->isAvailableForPurchase($item->product, $item->quantity, $item->variant)) {
                     throw new \RuntimeException("Product {$item->product->name} is not available");
                 }
             }
@@ -121,6 +119,7 @@ final readonly class OrderService
                 ]);
 
                 if ($variant) {
+                    $variant->setRelation('product', $product);
                     $variant->decrementStock($cartItem->quantity);
                 } else {
                     $this->productService->decrementStock($product, $cartItem->quantity);

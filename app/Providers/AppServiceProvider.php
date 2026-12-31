@@ -8,11 +8,13 @@ use App\Models\Address;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\Review;
+use App\Models\User;
 use App\Models\Wishlist;
 use App\Policies\AddressPolicy;
 use App\Policies\CartItemPolicy;
 use App\Policies\OrderPolicy;
 use App\Policies\ReviewPolicy;
+use App\Policies\UserPolicy;
 use App\Policies\WishlistPolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
@@ -29,5 +31,6 @@ final class AppServiceProvider extends ServiceProvider
         Gate::policy(Review::class, ReviewPolicy::class);
         Gate::policy(CartItem::class, CartItemPolicy::class);
         Gate::policy(Wishlist::class, WishlistPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
     }
 }

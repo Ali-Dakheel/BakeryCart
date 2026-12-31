@@ -83,7 +83,7 @@ final class ProductVariant extends Model
             throw new \Exception('Insufficient stock for variant');
         }
 
-        return $this->decrement('stock', $quantity);
+        return $this->decrement('stock', $quantity) > 0;
     }
 
     public function incrementStock(int $quantity): void

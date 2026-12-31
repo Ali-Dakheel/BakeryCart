@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use App\Models\ProductTranslation;
+use App\Models\ProductVariant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -120,8 +121,12 @@ final readonly class ProductService
         }
     }
 
-    public function isAvailableForPurchase(Product $product, int $quantity = 1): bool
+    public function isAvailableForPurchase(Product $product, int $quantity = 1, ?ProductVariant $variant = null): bool
     {
+        if ($variant && ((int) $variant->product_id !== (int) $product->id || ! $variant->is_available)) {
+            return false;
+        }
+
         if (! $product->is_available) {
             return false;
         }
@@ -134,7 +139,9 @@ final readonly class ProductService
             return false;
         }
 
-        if ($product->track_inventory && $product->current_stock < $quantity) {
+        $stock = $variant ? $variant->stock : $product->current_stock;
+
+        if ($product->track_inventory && $stock < $quantity) {
             return false;
         }
 

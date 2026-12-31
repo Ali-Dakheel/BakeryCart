@@ -34,7 +34,13 @@ final class DatabaseSeeder extends Seeder
         // 4. Products (needs categories)
         $this->call(ProductSeeder::class);
 
-        // 5. Users
+        // 5. Sample users. Their password is public, so never create them on a live shop.
+        if (! app()->environment('local', 'testing', 'staging')) {
+            $this->command?->warn('Sample users skipped. See README.md for creating the first admin.');
+
+            return;
+        }
+
         User::factory()->admin()->create([
             'name' => 'EasyBake Admin',
             'email' => 'admin@easybake.bh',

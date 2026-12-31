@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ApiVersionHeader;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,11 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'api.version' => \App\Http\Middleware\ApiVersionHeader::class,
+            'api.version' => ApiVersionHeader::class,
         ]);
 
-        // Trust reverse proxy (Traefik/Coolify) so HTTPS scheme is correct in generated URLs
-        $middleware->trustProxies(at: '*');
+        // The trusted addresses are in config/trustedproxy.php. X-Forwarded-Host is ignored on purpose.
+        $middleware->trustProxies(
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
+        );
 
         // Enable Sanctum stateful API authentication (Laravel 12 way)
         $middleware->statefulApi();

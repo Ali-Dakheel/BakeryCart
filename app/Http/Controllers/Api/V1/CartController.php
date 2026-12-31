@@ -13,7 +13,6 @@ use App\Http\Traits\ApiResponse;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
-use App\Models\ProductVariant;
 use App\Services\CartService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -73,7 +72,7 @@ final class CartController extends Controller
         $product = Product::findOrFail($validated['product_id']);
 
         $variant = isset($validated['product_variant_id'])
-            ? ProductVariant::findOrFail($validated['product_variant_id'])
+            ? $product->variants()->findOrFail($validated['product_variant_id'])
             : null;
 
         $cartItem = $this->cartService->addItem($cart, $product, $variant, $validated['quantity']);
